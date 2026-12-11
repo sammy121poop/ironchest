@@ -7,13 +7,13 @@ import com.progwml6.ironchest.common.block.entity.IronChestsBlockEntityTypes;
 import com.progwml6.ironchest.common.datacomponents.IronChestsDataComponents;
 import com.progwml6.ironchest.common.inventory.IronChestMenu;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.core.HolderLookup;
 
 public class DirtChestBlockEntity extends AbstractIronChestBlockEntity {
 
@@ -28,26 +28,24 @@ public class DirtChestBlockEntity extends AbstractIronChestBlockEntity {
     return IronChestMenu.createDirtContainer(containerId, playerInventory, this);
   }
 
-  @Override
-  public void preRemoveSideEffects(BlockPos blockPos, BlockState blockState) {
+  public void removeGuideBook() {
     if (!this.getItems().get(0).isEmpty() && ItemStack.isSameItem(this.getItems().get(0), DIRT_CHEST_BOOK)) {
       this.getItems().set(0, ItemStack.EMPTY);
     }
-    super.preRemoveSideEffects(blockPos, blockState);
   }
 
   @Override
-  public void saveAdditional(ValueOutput output) {
-    super.saveAdditional(output);
+  public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    super.saveAdditional(tag, registries);
 
-    output.putBoolean("chest_placed_already", true);
+    tag.putBoolean("chest_placed_already", true);
   }
 
   @Override
-  protected void applyImplicitComponents(DataComponentGetter componentGetter) {
-    super.applyImplicitComponents(componentGetter);
+  protected void applyImplicitComponents(DataComponentInput componentInput) {
+    super.applyImplicitComponents(componentInput);
 
-    if (!componentGetter.getOrDefault(IronChestsDataComponents.CHEST_PLACED_ALREADY.get(), false)) {
+    if (!componentInput.getOrDefault(IronChestsDataComponents.CHEST_PLACED_ALREADY.get(), false)) {
       this.setItem(0, DIRT_CHEST_BOOK.copy());
     }
   }
@@ -59,8 +57,8 @@ public class DirtChestBlockEntity extends AbstractIronChestBlockEntity {
   }
 
   @Override
-  public void removeComponentsFromTag(ValueOutput output) {
-    super.removeComponentsFromTag(output);
-    output.discard("chest_placed_already");
+  public void removeComponentsFromTag(CompoundTag tag) {
+    super.removeComponentsFromTag(tag);
+    tag.remove("chest_placed_already");
   }
 }

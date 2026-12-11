@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "G": "#c:glass_blocks",
-    "S": "ironchest:diamond_chest"
+    "G": {
+      "tag": "c:glass_blocks"
+    },
+    "S": {
+      "item": "ironchest:diamond_chest"
+    }
   },
   "pattern": [
     "GGG",

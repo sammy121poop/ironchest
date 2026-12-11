@@ -6,7 +6,6 @@ import com.progwml6.ironchest.common.block.regular.entity.AbstractIronChestBlock
 import com.progwml6.ironchest.common.creativetabs.IronChestsCreativeTabs;
 import com.progwml6.ironchest.common.data.IronChestsBlockTags;
 import com.progwml6.ironchest.common.data.IronChestsLanguageProvider;
-import com.progwml6.ironchest.common.data.IronChestsModelProvider;
 import com.progwml6.ironchest.common.data.IronChestsRecipeProvider;
 import com.progwml6.ironchest.common.data.IronChestsSpriteSourceProvider;
 import com.progwml6.ironchest.common.data.loot.IronChestsLootTableProvider;
@@ -14,24 +13,19 @@ import com.progwml6.ironchest.common.datacomponents.IronChestsDataComponents;
 import com.progwml6.ironchest.common.inventory.IronChestsMenuTypes;
 import com.progwml6.ironchest.common.item.IronChestsItems;
 import com.progwml6.ironchest.common.network.TopStacksSyncPacket;
-import net.minecraft.DetectedVersion;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
-import net.minecraft.data.metadata.PackMetadataGenerator;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.PackType;
-import net.minecraft.server.packs.metadata.pack.PackMetadataSection;
-import net.minecraft.util.InclusiveRange;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
-import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
@@ -56,30 +50,27 @@ public class IronChests {
     IronChestsDataComponents.COMPONENTS.register(modEventBus);
   }
 
-  public void gatherData(GatherDataEvent.Client event) {
+  public void gatherData(GatherDataEvent event) {
+    ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
     DataGenerator gen = event.getGenerator();
     PackOutput packOutput = gen.getPackOutput();
     CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
 
-    gen.addProvider(true, new IronChestsLootTableProvider(packOutput, lookupProvider));
-    gen.addProvider(true, new IronChestsRecipeProvider.Runner(packOutput, lookupProvider));
-    gen.addProvider(true, new IronChestsBlockTags(packOutput, lookupProvider));
-    gen.addProvider(true, new IronChestsSpriteSourceProvider(packOutput, lookupProvider));
-    gen.addProvider(true, new IronChestsLanguageProvider(packOutput, "en_us"));
-    gen.addProvider(true, new IronChestsModelProvider(packOutput));
-    gen.addProvider(true, new PackMetadataGenerator(packOutput).add(PackMetadataSection.SERVER_TYPE, new PackMetadataSection(
-      Component.literal("Resources for Iron Chests"),
-      new InclusiveRange<>(DetectedVersion.BUILT_IN.packVersion(PackType.SERVER_DATA)))));
+    gen.addProvider(event.includeServer(), new IronChestsLootTableProvider(packOutput, lookupProvider));
+    gen.addProvider(event.includeServer(), new IronChestsRecipeProvider(packOutput, lookupProvider));
+    gen.addProvider(event.includeServer(), new IronChestsBlockTags(packOutput, lookupProvider, existingFileHelper));
+    gen.addProvider(event.includeClient(), new IronChestsSpriteSourceProvider(packOutput, existingFileHelper, lookupProvider));
+    gen.addProvider(event.includeClient(), new IronChestsLanguageProvider(packOutput, "en_us"));
   }
 
   public void setupPackets(RegisterPayloadHandlersEvent event) {
     PayloadRegistrar registrar = event.registrar(MODID).versioned("1.0.0").optional();
 
-    registrar.playBidirectional(TopStacksSyncPacket.TYPE, TopStacksSyncPacket.STREAM_CODEC, TopStacksSyncPacket::handleServer);
+    registrar.playBidirectional(TopStacksSyncPacket.TYPE, TopStacksSyncPacket.STREAM_CODEC, TopStacksSyncPacket::handle);
   }
 
   public void registerCapabilities(RegisterCapabilitiesEvent event) {
-    event.registerBlock(Capabilities.Item.BLOCK, (level, pos, state, blockEntity, side) -> level.getBlockEntity(pos) instanceof AbstractIronChestBlockEntity ironChestBlockEntity ? VanillaContainerWrapper.of(ironChestBlockEntity) : null,
+    event.registerBlock(Capabilities.ItemHandler.BLOCK, (level, pos, state, blockEntity, side) -> blockEntity instanceof AbstractIronChestBlockEntity ironChestBlockEntity ? new InvWrapper(ironChestBlockEntity) : null,
       IronChestsBlocks.IRON_CHEST.get(), IronChestsBlocks.TRAPPED_IRON_CHEST.get(),
       IronChestsBlocks.GOLD_CHEST.get(), IronChestsBlocks.TRAPPED_GOLD_CHEST.get(),
       IronChestsBlocks.DIAMOND_CHEST.get(), IronChestsBlocks.TRAPPED_DIAMOND_CHEST.get(),

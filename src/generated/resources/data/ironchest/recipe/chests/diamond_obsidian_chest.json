@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "M": "minecraft:obsidian",
-    "S": "ironchest:diamond_chest"
+    "M": {
+      "item": "minecraft:obsidian"
+    },
+    "S": {
+      "item": "ironchest:diamond_chest"
+    }
   },
   "pattern": [
     "MMM",

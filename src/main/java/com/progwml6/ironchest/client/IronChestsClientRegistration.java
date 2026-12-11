@@ -1,32 +1,26 @@
 package com.progwml6.ironchest.client;
 
 import com.progwml6.ironchest.IronChests;
-import com.progwml6.ironchest.client.model.IronChestModel;
 import com.progwml6.ironchest.client.renderer.IronChestRenderer;
-import com.progwml6.ironchest.client.renderer.special.IronChestSpecialRenderer;
 import com.progwml6.ironchest.client.screen.IronChestScreen;
-import com.progwml6.ironchest.common.block.IronChestsBlocks;
 import com.progwml6.ironchest.common.block.entity.IronChestsBlockEntityTypes;
 import com.progwml6.ironchest.common.inventory.IronChestsMenuTypes;
-import com.progwml6.ironchest.common.network.TopStacksSyncPacket;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialBlockModelRendererEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
-import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 
-@EventBusSubscriber(modid = IronChests.MODID, value = Dist.CLIENT)
+@EventBusSubscriber(modid = IronChests.MODID, value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
 public class IronChestsClientRegistration {
 
-  public static final ModelLayerLocation IRON_CHEST = new ModelLayerLocation(IronChests.prefix("iron_chest"), "main");
+  public static final ModelLayerLocation IRON_CHEST = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(IronChests.MODID, "iron_chest"), "main");
 
   @SubscribeEvent
   public static void registerLayer(EntityRenderersEvent.RegisterLayerDefinitions event) {
-    event.registerLayerDefinition(IRON_CHEST, IronChestModel::createLayerDefinition);
+    event.registerLayerDefinition(IRON_CHEST, IronChestRenderer::createLayerDefinition);
   }
 
   @SubscribeEvent
@@ -57,42 +51,5 @@ public class IronChestsClientRegistration {
     event.registerBlockEntityRenderer(IronChestsBlockEntityTypes.TRAPPED_CRYSTAL_CHEST.get(), IronChestRenderer::new);
     event.registerBlockEntityRenderer(IronChestsBlockEntityTypes.TRAPPED_OBSIDIAN_CHEST.get(), IronChestRenderer::new);
     event.registerBlockEntityRenderer(IronChestsBlockEntityTypes.TRAPPED_DIRT_CHEST.get(), IronChestRenderer::new);
-  }
-
-  @SubscribeEvent
-  public static void registerSpecialRenderers(RegisterSpecialModelRendererEvent event) {
-    event.register(IronChests.prefix("iron_chest"), IronChestSpecialRenderer.Unbaked.MAP_CODEC);
-  }
-
-  @SubscribeEvent
-  public static void registerSpecialBlockRenderers(RegisterSpecialBlockModelRendererEvent event) {
-    event.register(IronChestsBlocks.IRON_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.IRON_CHEST_TEXTURE));
-    event.register(IronChestsBlocks.TRAPPED_IRON_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.TRAPPED_IRON_CHEST_TEXTURE));
-
-    event.register(IronChestsBlocks.GOLD_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.GOLD_CHEST_TEXTURE));
-    event.register(IronChestsBlocks.TRAPPED_GOLD_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.TRAPPED_GOLD_CHEST_TEXTURE));
-
-    event.register(IronChestsBlocks.DIAMOND_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.DIAMOND_CHEST_TEXTURE));
-    event.register(IronChestsBlocks.TRAPPED_DIAMOND_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.TRAPPED_DIAMOND_CHEST_TEXTURE));
-
-    event.register(IronChestsBlocks.COPPER_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.COPPER_CHEST_TEXTURE));
-    event.register(IronChestsBlocks.TRAPPED_COPPER_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.TRAPPED_COPPER_CHEST_TEXTURE));
-
-    event.register(IronChestsBlocks.CRYSTAL_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.CRYSTAL_CHEST_TEXTURE));
-    event.register(IronChestsBlocks.TRAPPED_CRYSTAL_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.TRAPPED_CRYSTAL_CHEST_TEXTURE));
-
-    event.register(IronChestsBlocks.OBSIDIAN_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.OBSIDIAN_CHEST_TEXTURE));
-    event.register(IronChestsBlocks.TRAPPED_OBSIDIAN_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.TRAPPED_OBSIDIAN_CHEST_TEXTURE));
-
-    event.register(IronChestsBlocks.DIRT_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.DIRT_CHEST_TEXTURE));
-    event.register(IronChestsBlocks.TRAPPED_DIRT_CHEST.get(), new IronChestSpecialRenderer.Unbaked(IronChestSpecialRenderer.TRAPPED_DIRT_CHEST_TEXTURE));
-  }
-
-  @SubscribeEvent // on the mod event bus only on the physical client
-  public static void register(RegisterClientPayloadHandlersEvent event) {
-    event.register(
-      TopStacksSyncPacket.TYPE,
-      TopStacksSyncPacket::handleClient
-    );
   }
 }
