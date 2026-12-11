@@ -17,8 +17,6 @@ import com.progwml6.ironchest.common.block.trapped.TrappedIronChestBlock;
 import com.progwml6.ironchest.common.block.trapped.TrappedObsidianChestBlock;
 import com.progwml6.ironchest.common.item.IronChestBlockItem;
 import com.progwml6.ironchest.common.item.IronChestsItems;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -53,9 +51,8 @@ public class IronChestsBlocks {
   public static final DeferredBlock<TrappedDirtChestBlock> TRAPPED_DIRT_CHEST = registerWithItem("trapped_dirt_chest", TrappedDirtChestBlock::new, () -> properties, IronChestsTypes.DIRT, true);
 
   public static <T extends Block> DeferredBlock<T> registerWithItem(String name, Function<BlockBehaviour.Properties, T> block, Supplier<BlockBehaviour.Properties> properties, IronChestsTypes chestType, Boolean trapped) {
-    ResourceKey<Block> blockResourceKey = ResourceKey.create(Registries.BLOCK, IronChests.prefix(name));
-    DeferredBlock<T> ret = BLOCKS.register(name, () -> block.apply(properties.get().setId(blockResourceKey)));
-    IronChestsItems.register(name, itemProps -> new IronChestBlockItem(ret.get(), itemProps, chestType, trapped), Item.Properties::new, blockResourceKey);
+    DeferredBlock<T> ret = BLOCKS.register(name, () -> block.apply(properties.get()));
+    IronChestsItems.registerBlockItem(name, itemProps -> new IronChestBlockItem(ret.get(), itemProps, chestType, trapped), Item.Properties::new);
     return ret;
   }
 }

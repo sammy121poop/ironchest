@@ -13,7 +13,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.CompoundContainer;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
-import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -26,8 +25,8 @@ import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.entity.LidBlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 
 import java.util.function.Supplier;
 
@@ -86,22 +85,22 @@ public abstract class AbstractIronChestBlockEntity extends RandomizableContainer
   }
 
   @Override
-  public void loadAdditional(ValueInput input) {
-    super.loadAdditional(input);
+  public void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    super.loadAdditional(tag, registries);
 
     this.items = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
 
-    if (!this.tryLoadLootTable(input)) {
-      ContainerHelper.loadAllItems(input, this.items);
+    if (!this.tryLoadLootTable(tag)) {
+      ContainerHelper.loadAllItems(tag, this.items, registries);
     }
   }
 
   @Override
-  public void saveAdditional(ValueOutput output) {
-    super.saveAdditional(output);
+  public void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+    super.saveAdditional(tag, registries);
 
-    if (!this.trySaveLootTable(output)) {
-      ContainerHelper.saveAllItems(output, this.items);
+    if (!this.trySaveLootTable(tag)) {
+      ContainerHelper.saveAllItems(tag, this.items, registries);
     }
   }
 
@@ -128,19 +127,16 @@ public abstract class AbstractIronChestBlockEntity extends RandomizableContainer
   }
 
   @Override
-  public void startOpen(ContainerUser user) {
-    if (!this.remove && !user.getLivingEntity().isSpectator()) {
-      this.openersCounter
-        .incrementOpeners(
-          user.getLivingEntity(), this.getLevel(), this.getBlockPos(), this.getBlockState(), user.getContainerInteractionRange()
-        );
+  public void startOpen(Player player) {
+    if (!this.remove && !player.isSpectator()) {
+      this.openersCounter.incrementOpeners(player, this.getLevel(), this.getBlockPos(), this.getBlockState());
     }
   }
 
   @Override
-  public void stopOpen(ContainerUser user) {
-    if (!this.remove && !user.getLivingEntity().isSpectator()) {
-      this.openersCounter.decrementOpeners(user.getLivingEntity(), this.getLevel(), this.getBlockPos(), this.getBlockState());
+  public void stopOpen(Player player) {
+    if (!this.remove && !player.isSpectator()) {
+      this.openersCounter.decrementOpeners(player, this.getLevel(), this.getBlockPos(), this.getBlockState());
     }
   }
 

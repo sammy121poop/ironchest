@@ -2,8 +2,12 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "key": {
-    "M": "#c:ingots/iron",
-    "S": "#c:chests/wooden"
+    "M": {
+      "tag": "c:ingots/iron"
+    },
+    "S": {
+      "tag": "c:chests/wooden"
+    }
   },
   "pattern": [
     "MMM",

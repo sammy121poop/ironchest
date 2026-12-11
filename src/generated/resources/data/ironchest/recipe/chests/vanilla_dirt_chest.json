@@ -3,11 +3,19 @@
   "category": "misc",
   "key": {
     "M": [
-      "minecraft:dirt",
-      "minecraft:coarse_dirt",
-      "minecraft:podzol"
+      {
+        "item": "minecraft:dirt"
+      },
+      {
+        "item": "minecraft:coarse_dirt"
+      },
+      {
+        "item": "minecraft:podzol"
+      }
     ],
-    "S": "#c:chests/wooden"
+    "S": {
+      "tag": "c:chests/wooden"
+    }
   },
   "pattern": [
     "MMM",

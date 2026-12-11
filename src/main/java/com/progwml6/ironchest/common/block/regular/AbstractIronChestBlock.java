@@ -1,7 +1,9 @@
 package com.progwml6.ironchest.common.block.regular;
 
 import com.progwml6.ironchest.common.block.IronChestsTypes;
+import com.progwml6.ironchest.common.block.regular.entity.DirtChestBlockEntity;
 import com.progwml6.ironchest.common.block.regular.entity.AbstractIronChestBlockEntity;
+import com.progwml6.ironchest.common.block.trapped.entity.TrappedDirtChestBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -19,12 +21,12 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
@@ -52,7 +54,7 @@ public abstract class AbstractIronChestBlock extends BaseEntityBlock implements 
   public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
   public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
-  private static final VoxelShape SHAPE = Block.column(14.0, 0.0, 14.0);
+  private static final VoxelShape SHAPE = net.minecraft.world.level.block.Block.box(1.0, 0.0, 1.0, 15.0, 10.0, 15.0);
 
   private final IronChestsTypes type;
 
@@ -68,12 +70,12 @@ public abstract class AbstractIronChestBlock extends BaseEntityBlock implements 
   }
 
   @Override
-  protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+  public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
     if (state.getValue(WATERLOGGED)) {
-      scheduledTickAccess.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
+      level.scheduleTick(pos, Fluids.WATER, Fluids.WATER.getTickDelay(level));
     }
 
-    return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
+    return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
   }
 
   @Override
@@ -96,8 +98,23 @@ public abstract class AbstractIronChestBlock extends BaseEntityBlock implements 
   }
 
   @Override
-  public void affectNeighborsAfterRemoval(BlockState blockState, ServerLevel level, BlockPos blockPos, boolean isMoving) {
-    level.updateNeighbourForOutputSignal(blockPos, this);
+  protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+    if (state.getBlock() != newState.getBlock()) {
+      if (level.getBlockEntity(pos) instanceof DirtChestBlockEntity dirtChest) {
+        dirtChest.removeGuideBook();
+      } else if (level.getBlockEntity(pos) instanceof TrappedDirtChestBlockEntity trappedDirtChest) {
+        trappedDirtChest.removeGuideBook();
+      }
+      if (level instanceof ServerLevel serverLevel) {
+        serverLevel.updateNeighbourForOutputSignal(pos, this);
+      }
+    }
+    super.onRemove(state, level, pos, newState, isMoving);
+  }
+
+  @Override
+  public RenderShape getRenderShape(BlockState state) {
+    return RenderShape.ENTITYBLOCK_ANIMATED;
   }
 
   @Override
@@ -172,7 +189,7 @@ public abstract class AbstractIronChestBlock extends BaseEntityBlock implements 
   }
 
   @Override
-  protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
+  public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
     if (!isChestBlockedAt(level, pos) && level.getBlockEntity(pos) instanceof AbstractIronChestBlockEntity ironChestBlockEntity)
       return AbstractContainerMenu.getRedstoneSignalFromContainer(ironChestBlockEntity);
 
